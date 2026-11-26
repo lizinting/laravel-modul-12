@@ -14,7 +14,7 @@ class EmployeeController extends Controller
     $pageTitle = 'Employee List';
 
 
-    $employees = Employee::all();
+   $employees = Employee::with('position')->get();
 
     return view('employee.index', [
         'pageTitle' => $pageTitle,
@@ -69,7 +69,7 @@ public function show(string $id)
     $pageTitle = 'Employee Detail';
 
 
-    $employee = Employee::find($id);
+  $employee = Employee::findOrFail($id);
 
     return view('employee.show', compact('pageTitle', 'employee'));
 }
@@ -80,8 +80,7 @@ public function edit(string $id)
 
 
     $positions = Position::all();
-    $employee = Employee::find($id);
-
+   $employee = Employee::findOrFail($id);
     return view('employee.edit', compact('pageTitle', 'positions', 'employee'));
 }
 
@@ -106,7 +105,7 @@ public function edit(string $id)
         return redirect()->back()->withErrors($validator)->withInput();
     }
 
-    $employee = Employee::find($id);
+   $employee = Employee::findOrFail($id);
     $employee->firstname = $request->firstName;
     $employee->lastname = $request->lastName;
     $employee->email = $request->email;
@@ -119,7 +118,7 @@ public function edit(string $id)
   public function destroy(string $id)
 {
 
-    $employee = Employee::find($id);
+   $employee = Employee::findOrFail($id);
     $employee->delete();
 
     return redirect()->route('employees.index');
