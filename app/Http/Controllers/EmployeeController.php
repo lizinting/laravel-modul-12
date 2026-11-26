@@ -4,22 +4,17 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\DB;
+use App\Models\Employee;
+use App\Models\Position;
 
 class EmployeeController extends Controller
 {
-    public function index()
+  public function index()
 {
     $pageTitle = 'Employee List';
 
-    $employees = DB::table('employees')
-        ->leftJoin('positions', 'employees.position_id', '=', 'positions.id')
-        ->select(
-            'employees.*',
-            'employees.id as employee_id',
-            'positions.name as position_name'
-        )
-        ->get();
+
+    $employees = Employee::all();
 
     return view('employee.index', [
         'pageTitle' => $pageTitle,
@@ -27,91 +22,78 @@ class EmployeeController extends Controller
     ]);
 }
 
-    public function create()
+ public function create()
 {
     $pageTitle = 'Create Employee';
 
-    $positions = DB::table('positions')->get();
+    $positions = Position::all();
 
     return view('employee.create', compact('pageTitle', 'positions'));
 }
 
-    public function store(Request $request)
-    {
-        $messages = [
-    'required' => ':Attribute harus diisi.',
-    'email' => 'Isi :attribute dengan format yang benar.',
-    'numeric' => 'Isi :attribute dengan angka.',
-    'unique' => ':Attribute sudah digunakan.'
-];
-       $validator = Validator::make($request->all(), [
-       'firstName' => 'required',
-       'lastName' => 'required',
-       'email' => 'required|email|unique:employees,email',
-       'age' => 'required|numeric',
-       'position' => 'required',
-        ], $messages);
+  public function store(Request $request)
+{
+    $messages = [
+        'required' => ':Attribute harus diisi.',
+        'email' => 'Isi :attribute dengan format yang benar.',
+        'numeric' => 'Isi :attribute dengan angka.',
+        'unique' => ':Attribute sudah digunakan.'
+    ];
 
-        if ($validator->fails()) {
-            return redirect()->back()->withErrors($validator)->withInput();
-        }
+    $validator = Validator::make($request->all(), [
+        'firstName' => 'required',
+        'lastName' => 'required',
+        'email' => 'required|email|unique:employees,email',
+        'age' => 'required|numeric',
+        'position' => 'required',
+    ], $messages);
 
-        DB::insert('
-            insert into employees (firstname, lastname, email, age, position_id, created_at, updated_at)
-            values (?, ?, ?, ?, ?, ?, ?)
-        ', [
-            $request->firstName,
-            $request->lastName,
-            $request->email,
-            $request->age,
-            $request->position,
-            now(),
-            now()
-        ]);
-
-        return redirect()->route('employees.index');
+    if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
     }
+
+    $employee = new Employee();
+    $employee->firstname = $request->firstName;
+    $employee->lastname = $request->lastName;
+    $employee->email = $request->email;
+    $employee->age = $request->age;
+    $employee->position_id = $request->position;
+    $employee->save();
+
+    return redirect()->route('employees.index');
+}
 
 
 public function show(string $id)
 {
     $pageTitle = 'Employee Detail';
 
-    $employee = DB::table('employees')
-        ->leftJoin('positions', 'employees.position_id', '=', 'positions.id')
-        ->select(
-            'employees.*',
-            'employees.id as employee_id',
-            'positions.name as position_name'
-        )
-        ->where('employees.id', $id)
-        ->first();
+
+    $employee = Employee::find($id);
 
     return view('employee.show', compact('pageTitle', 'employee'));
 }
 
-
-   public function edit(string $id)
+public function edit(string $id)
 {
     $pageTitle = 'Edit Employee';
 
-    $employee = DB::table('employees')
-        ->where('id', $id)
-        ->first();
 
-    $positions = DB::table('positions')->get();
+    $positions = Position::all();
+    $employee = Employee::find($id);
 
-    return view('employee.edit', compact('pageTitle', 'employee', 'positions'));
+    return view('employee.edit', compact('pageTitle', 'positions', 'employee'));
 }
 
     public function update(Request $request, string $id)
 {
-   $messages = [
-    'required' => ':Attribute harus diisi.',
-    'email' => 'Isi :attribute dengan format yang benar.',
-    'numeric' => 'Isi :attribute dengan angka.',
-    'unique' => ':Attribute sudah digunakan.'
-];
+    $messages = [
+        'required' => ':Attribute harus diisi.',
+        'email' => 'Isi :attribute dengan format yang benar.',
+        'numeric' => 'Isi :attribute dengan angka.',
+        'unique' => ':Attribute sudah digunakan.'
+    ];
+
     $validator = Validator::make($request->all(), [
         'firstName' => 'required',
         'lastName' => 'required',
@@ -124,26 +106,21 @@ public function show(string $id)
         return redirect()->back()->withErrors($validator)->withInput();
     }
 
-    DB::table('employees')
-        ->where('id', $id)
-        ->update([
-            'firstname' => $request->firstName,
-            'lastname' => $request->lastName,
-            'email' => $request->email,
-            'age' => $request->age,
-            'position_id' => $request->position,
-            'updated_at' => now()
-        ]);
+    $employee = Employee::find($id);
+    $employee->firstname = $request->firstName;
+    $employee->lastname = $request->lastName;
+    $employee->email = $request->email;
+    $employee->age = $request->age;
+    $employee->position_id = $request->position;
+    $employee->save();
 
     return redirect()->route('employees.index');
 }
-
-   public function destroy(string $id)
+  public function destroy(string $id)
 {
 
-    DB::table('employees')
-        ->where('id', $id)
-        ->delete();
+    $employee = Employee::find($id);
+    $employee->delete();
 
     return redirect()->route('employees.index');
 }

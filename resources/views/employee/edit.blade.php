@@ -1,29 +1,6 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $pageTitle }}</title>
-    @vite('resources/sass/app.scss')
-</head>
-<body>
-    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
-        <div class="container">
-            <a href="{{ route('home') }}" class="navbar-brand mb-0 h1">
-                <i class="bi-hexagon-fill me-2"></i> Data Master
-            </a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a href="{{ route('employees.index') }}" class="nav-link">Employee List</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
+@section('content')
     <div class="container-sm my-5">
         <form action="{{ route('employees.update', $employee->id) }}" method="POST">
             @csrf
@@ -35,43 +12,43 @@
 
                 <div class="mb-3">
                     <label for="firstName" class="form-label">First Name</label>
-                    <input type="text" class="form-control" id="firstName"
+                    <input type="text" class="form-control @error('firstName') is-invalid @enderror" id="firstName"
                         name="firstName" value="{{ old('firstName', $employee->firstname) }}">
                     @error('firstName')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label for="lastName" class="form-label">Last Name</label>
-                    <input type="text" class="form-control" id="lastName"
+                    <input type="text" class="form-control @error('lastName') is-invalid @enderror" id="lastName"
                         name="lastName" value="{{ old('lastName', $employee->lastname) }}">
                     @error('lastName')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="email"
+                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
                         name="email" value="{{ old('email', $employee->email) }}">
                     @error('email')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label for="age" class="form-label">Age</label>
-                    <input type="number" class="form-control" id="age"
+                    <input type="number" class="form-control @error('age') is-invalid @enderror" id="age"
                         name="age" value="{{ old('age', $employee->age) }}">
                     @error('age')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label for="position" class="form-label">Position</label>
-                    <select class="form-select" name="position" id="position">
+                    <select class="form-select @error('position') is-invalid @enderror" name="position" id="position">
                         <option value="">Select Position</option>
                         @foreach ($positions as $position)
                             <option value="{{ $position->id }}"
@@ -81,7 +58,7 @@
                         @endforeach
                     </select>
                     @error('position')
-                        <div class="text-danger">{{ $message }}</div>
+                        <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
@@ -94,7 +71,4 @@
             </div>
         </form>
     </div>
-
-    @vite('resources/js/app.js')
-</body>
-</html>
+@endsection
